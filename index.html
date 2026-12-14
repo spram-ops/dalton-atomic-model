@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dalton's Atomic Model</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+  text-align: center;
+  padding: 25px;
+}
+main {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #0001;
+}
+h1 { color: #244a78; }
+p { line-height: 1.5; }
+.tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 17px;
+  background: #dce7f5;
+  color: #183653;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.active, button:hover {
+  background: #244a78;
+  color: white;
+}
+.stage {
+  min-height: 260px;
+  background: #f5f8fc;
+  border: 2px solid #dce7f5;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 25px;
+  overflow: hidden;
+}
+.atom {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #a9d4ff, #3979bd 65%, #17416f);
+  box-shadow: inset -5px -7px 12px #12365c55, 0 4px 9px #0002;
+  cursor: grab;
+  touch-action: none;
+}
+.atom.orange {
+  background: radial-gradient(circle at 30% 25%, #ffd49b, #e58a32 65%, #995018);
+}
+.atom.small { width: 55px; height: 55px; }
+.atom.large { width: 95px; height: 95px; }
+.controls { margin: 18px; }
+#description {
+  background: #eef4fb;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 18px;
+}
+#count { font-weight: bold; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dalton's Atomic Model</h1>
+  <p>Explore John Dalton's idea that all matter is made of tiny, solid atoms.</p>
+
+  <div class="tabs">
+    <button class="active" onclick="showTab('single',this)">Single Atom</button>
+    <button onclick="showTab('elements',this)">Different Elements</button>
+    <button onclick="showTab('compounds',this)">Compounds</button>
+  </div>
+
+  <h2 id="heading">The Solid-Sphere Model</h2>
+  <div class="stage" id="stage">
+    <div class="atom large" title="Drag me!"></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button onclick="changeSize(-1)">− Smaller</button>
+    <button onclick="changeSize(1)">+ Larger</button>
+  </div>
+
+  <div id="description">
+    Dalton believed atoms were tiny, solid spheres that could not be divided.
+    <br><br><strong>Try dragging the atom around!</strong>
+  </div>
+</main>
+
+<script>
+let currentTab = "single";
+let atomSize = 95;
+let count = 3;
+
+function showTab(tab, button) {
+  currentTab = tab;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function render() {
+  const stage = document.getElementById("stage");
+  const heading = document.getElementById("heading");
+  const controls = document.getElementById("controls");
+  const description = document.getElementById("description");
+
+  stage.innerHTML = "";
+
+  if (currentTab === "single") {
+    heading.textContent = "The Solid-Sphere Model";
+    controls.innerHTML = `
+      <button onclick="changeSize(-1)">− Smaller</button>
+      <button onclick="changeSize(1)">+ Larger</button>`;
+    const atom = document.createElement("div");
+    atom.className = "atom";
+    atom.style.width = atomSize + "px";
+    atom.style.height = atomSize + "px";
+    atom.title = "Drag me!";
+    stage.appendChild(atom);
+    description.innerHTML = "Dalton believed atoms were tiny, solid spheres that could not be divided.<br><br><strong>Try dragging the atom around!</strong>";
+  }
+
+  if (currentTab === "elements") {
+    heading.textContent = "Different Elements";
+    controls.innerHTML = `
+      <button onclick="changeCount(-1)">− Atoms</button>
+      <button onclick="changeCount(1)">+ Atoms</button>
+      <p>Number of each atom: <span id="count">${count}</span></p>`;
+    for (let i = 0; i < count; i++) {
+      const a = document.createElement("div");
+      a.className = "atom";
+      stage.appendChild(a);
+    }
+    for (let i = 0; i < count; i++) {
+      const a = document.createElement("div");
+      a.className = "atom orange small";
+      stage.appendChild(a);
+    }
+    description.innerHTML = "Dalton proposed that atoms of different elements have different masses and properties. The blue and orange spheres represent two different elements.";
+  }
+
+  if (currentTab === "compounds") {
+    heading.textContent = "Making Compounds";
+    controls.innerHTML = `
+      <button onclick="changeCount(-1)">− Groups</button>
+      <button onclick="changeCount(1)">+ Groups</button>
+      <p>Number of groups: <span id="count">${count}</span></p>`;
+    for (let i = 0; i < count; i++) {
+      const group = document.createElement("div");
+      group.style.display = "flex";
+      group.style.alignItems = "center";
+      group.style.gap = "5px";
+      const a = document.createElement("div");
+      a.className = "atom";
+      const b = document.createElement("div");
+      b.className = "atom orange small";
+      const c = document.createElement("div");
+      c.className = "atom orange small";
+      group.append(a,b,c);
+      stage.appendChild(group);
+    }
+    description.innerHTML = "Dalton proposed that compounds form when atoms of different elements combine in simple whole-number ratios. This example shows a 1:2 ratio.";
+  }
+  enableDragging();
+}
+
+function changeSize(amount) {
+  atomSize = Math.max(45, Math.min(150, atomSize + amount * 10));
+  render();
+}
+
+function changeCount(amount) {
+  count = Math.max(1, Math.min(8, count + amount));
+  render();
+}
+
+function enableDragging() {
+  document.querySelectorAll(".atom").forEach(atom => {
+    atom.addEventListener("pointerdown", e => {
+      atom.setPointerCapture(e.pointerId);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const originalX = atom.offsetLeft;
+      const originalY = atom.offsetTop;
+      atom.style.position = "relative";
+      atom.style.zIndex = "2";
+      atom.addEventListener("pointermove", move);
+      function move(ev) {
+        atom.style.left = (ev.clientX - startX) + "px";
+        atom.style.top = (ev.clientY - startY) + "px";
+      }
+      atom.addEventListener("pointerup", () => {
+        atom.removeEventListener("pointermove", move);
+      }, {once:true});
+    });
+  });
+}
+enableDragging();
+</script>
+</body>
+</html>
