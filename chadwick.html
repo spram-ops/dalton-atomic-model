@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chadwick Atomic Model</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+h1 { color: #65c8ff; }
+svg { width: 100%; max-width: 440px; }
+.shell {
+  fill: none;
+  stroke: #65c8ff;
+  stroke-width: 2;
+}
+.proton { fill: #ed5555; }
+.neutron { fill: #eeeeee; stroke: #777; stroke-width: 1; }
+.electron { fill: #43dfca; stroke: white; stroke-width: 1; }
+button {
+  padding: 11px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 8px;
+  background: #278bc4;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+.info {
+  background: #1e2d42;
+  padding: 14px;
+  border-radius: 10px;
+  max-width: 420px;
+  margin: 12px auto;
+}
+</style>
+</head>
+<body>
+
+<h1>Chadwick's Atomic Model</h1>
+<p>Explore the particles found inside an atom.</p>
+
+<svg viewBox="0 0 420 420">
+  <circle class="shell" cx="210" cy="210" r="75"/>
+  <circle class="shell" cx="210" cy="210" r="145"/>
+  <g id="nucleus"></g>
+  <g id="electrons"></g>
+</svg>
+
+<div class="info">
+  <p id="protons"></p>
+  <p id="neutrons"></p>
+  <p id="electronCount"></p>
+  <p>Red = Protons (+)</p>
+  <p>White = Neutrons (no charge)</p>
+  <p>Turquoise = Electrons (−)</p>
+</div>
+
+<button onclick="changeNeutrons(-1)">Remove Neutron</button>
+<button onclick="changeNeutrons(1)">Add Neutron</button>
+<button onclick="resetModel()">Reset</button>
+
+<script>
+let neutronCount = 6;
+const protonCount = 6;
+const electronCount = 6;
+const ns = "http://www.w3.org/2000/svg";
+
+function makeCircle(parent, x, y, r, cls) {
+  const c = document.createElementNS(ns, "circle");
+  c.setAttribute("cx", x);
+  c.setAttribute("cy", y);
+  c.setAttribute("r", r);
+  c.setAttribute("class", cls);
+  parent.appendChild(c);
+}
+
+function render() {
+  const nucleus = document.getElementById("nucleus");
+  const electrons = document.getElementById("electrons");
+  nucleus.innerHTML = "";
+  electrons.innerHTML = "";
+
+  let particles = [];
+
+  for (let i = 0; i < protonCount; i++)
+    particles.push("proton");
+
+  for (let i = 0; i < neutronCount; i++)
+    particles.push("neutron");
+
+  const radius = 29;
+
+  particles.forEach((type, i) => {
+    const angle = i * 2.399;
+    const distance = 10 + 9 * Math.sqrt(i);
+    const x = 210 + distance * Math.cos(angle);
+    const y = 210 + distance * Math.sin(angle);
+    makeCircle(nucleus, x, y, radius, type);
+  });
+
+  for (let i = 0; i < electronCount; i++) {
+    const shell = i < 2 ? 75 : 145;
+    const count = i < 2 ? 2 : 4;
+    const index = i < 2 ? i : i - 2;
+    const angle = -Math.PI / 2 + index * 2 * Math.PI / count;
+    makeCircle(
+      electrons,
+      210 + shell * Math.cos(angle),
+      210 + shell * Math.sin(angle),
+      9,
+      "electron"
+    );
+  }
+
+  document.getElementById("protons").textContent =
+    "Protons: " + protonCount;
+  document.getElementById("neutrons").textContent =
+    "Neutrons: " + neutronCount;
+  document.getElementById("electronCount").textContent =
+    "Electrons: " + electronCount;
+}
+
+function changeNeutrons(amount) {
+  neutronCount = Math.max(0, Math.min(12, neutronCount + amount));
+  render();
+}
+
+function resetModel() {
+  neutronCount = 6;
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
