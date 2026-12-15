@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bohr Atomic Model</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #65c8ff; }
+svg {
+  width: 100%;
+  max-width: 440px;
+  margin: 10px auto;
+}
+.shell {
+  fill: none;
+  stroke: #65c8ff;
+  stroke-width: 2;
+  opacity: 0.8;
+}
+.nucleus { fill: #ed5555; }
+.proton { fill: white; font-size: 15px; font-weight: bold; }
+.electron { fill: #55dc83; stroke: white; stroke-width: 1; }
+button {
+  padding: 11px 17px;
+  margin: 6px;
+  border: none;
+  border-radius: 8px;
+  background: #278bc4;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #176b9c; }
+.info {
+  background: #1e2d42;
+  padding: 14px;
+  border-radius: 10px;
+  max-width: 420px;
+  margin: 15px auto;
+}
+</style>
+</head>
+<body>
+
+<h1>Bohr's Atomic Model</h1>
+<p>Explore electrons arranged in fixed energy levels.</p>
+
+<svg viewBox="0 0 420 420">
+  <circle class="shell" cx="210" cy="210" r="65"/>
+  <circle class="shell" cx="210" cy="210" r="115"/>
+  <circle class="shell" cx="210" cy="210" r="165"/>
+  <circle class="nucleus" cx="210" cy="210" r="34"/>
+  <text class="proton" x="210" y="205" text-anchor="middle">+6</text>
+  <text x="210" y="222" text-anchor="middle" fill="white" font-size="10">NUCLEUS</text>
+  <g id="electrons"></g>
+</svg>
+
+<div class="info">
+  <p id="count">Electrons: 6</p>
+  <p id="shells">Energy levels: 2, 4</p>
+  <p>First shell: maximum 2 electrons</p>
+  <p>Second shell: maximum 8 electrons</p>
+  <p>Third shell: maximum 8 electrons (in this model)</p>
+</div>
+
+<button onclick="changeElectrons(-1)">Remove Electron</button>
+<button onclick="changeElectrons(1)">Add Electron</button>
+<button onclick="resetModel()">Reset</button>
+
+<script>
+let electronCount = 6;
+const svgNS = "http://www.w3.org/2000/svg";
+const radii = [65, 115, 165];
+const capacities = [2, 8, 8];
+
+function render() {
+  const group = document.getElementById("electrons");
+  group.innerHTML = "";
+
+  let remaining = electronCount;
+  let distribution = [];
+
+  for (let i = 0; i < capacities.length; i++) {
+    let amount = Math.min(remaining, capacities[i]);
+    distribution.push(amount);
+    remaining -= amount;
+  }
+
+  distribution.forEach((amount, shellIndex) => {
+    for (let i = 0; i < amount; i++) {
+      let angle = (2 * Math.PI * i / amount) - Math.PI / 2;
+      let x = 210 + radii[shellIndex] * Math.cos(angle);
+      let y = 210 + radii[shellIndex] * Math.sin(angle);
+
+      let electron = document.createElementNS(svgNS, "circle");
+      electron.setAttribute("cx", x);
+      electron.setAttribute("cy", y);
+      electron.setAttribute("r", 8);
+      electron.setAttribute("class", "electron");
+      group.appendChild(electron);
+    }
+  });
+
+  document.getElementById("count").textContent =
+    "Electrons: " + electronCount;
+
+  document.getElementById("shells").textContent =
+    "Energy levels: " + distribution.join(", ");
+}
+
+function changeElectrons(amount) {
+  electronCount = Math.max(1, Math.min(18, electronCount + amount));
+  render();
+}
+
+function resetModel() {
+  electronCount = 6;
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
