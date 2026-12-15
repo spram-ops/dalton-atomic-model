@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schrodinger Electron Cloud Model</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+h1 { color: #65c8ff; }
+svg { width: 100%; max-width: 440px; }
+.nucleus { fill: #ed5555; }
+.proton { fill: white; font-size: 12px; font-weight: bold; }
+.cloud { fill: #53baff; opacity: 0.10; }
+.cloud-dot { fill: #53baff; opacity: 0.24; }
+button {
+  padding: 11px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 8px;
+  background: #278bc4;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+input { accent-color: #53baff; }
+.info {
+  background: #1e2d42;
+  padding: 14px;
+  border-radius: 10px;
+  max-width: 420px;
+  margin: 12px auto;
+}
+</style>
+</head>
+<body>
+
+<h1>Schrödinger's Atomic Model</h1>
+<p>Explore the electron cloud surrounding an atom.</p>
+
+<svg viewBox="0 0 420 420">
+  <g id="cloud">
+    <ellipse class="cloud" cx="210" cy="210" rx="100" ry="75"/>
+    <ellipse class="cloud" cx="210" cy="210" rx="145" ry="115"/>
+    <ellipse class="cloud" cx="210" cy="210" rx="175" ry="150"/>
+    <g id="dots"></g>
+  </g>
+
+  <circle class="nucleus" cx="210" cy="210" r="34"/>
+  <text class="proton" x="210" y="206" text-anchor="middle">+6</text>
+  <text x="210" y="221" text-anchor="middle"
+    fill="white" font-size="10">NUCLEUS</text>
+</svg>
+
+<div class="info">
+  <p><b>Electron Cloud</b></p>
+  <p>The cloud represents regions where electrons are most likely to be found.</p>
+  <p id="spreadText">Cloud size: Medium</p>
+  <label for="spread">Change cloud size:</label><br>
+  <input id="spread" type="range" min="70" max="170"
+    value="115" oninput="changeSpread(this.value)">
+  <p id="status">Electron cloud: Visible</p>
+</div>
+
+<button onclick="toggleCloud()">Show / Hide Cloud</button>
+<button onclick="resetModel()">Reset</button>
+
+<script>
+const dots = document.getElementById("dots");
+const cloud = document.getElementById("cloud");
+let visible = true;
+
+function makeCloud() {
+  dots.innerHTML = "";
+
+  for (let i = 0; i < 180; i++) {
+    const angle = i * 2.399;
+    const distance = Math.sqrt((i + 0.5) / 180);
+    const x = 210 + 155 * distance * Math.cos(angle);
+    const y = 210 + 125 * distance * Math.sin(angle);
+
+    const dot = document.createElementNS(
+      "http://www.w3.org/2000/svg", "circle"
+    );
+    dot.setAttribute("cx", x);
+    dot.setAttribute("cy", y);
+    dot.setAttribute("r", 2 + (i % 3));
+    dot.setAttribute("class", "cloud-dot");
+    dots.appendChild(dot);
+  }
+}
+
+function changeSpread(value) {
+  const amount = Number(value);
+  cloud.querySelectorAll("ellipse").forEach((ellipse, i) => {
+    ellipse.setAttribute("rx", amount * (0.7 + i * 0.25));
+    ellipse.setAttribute("ry", amount * (0.55 + i * 0.2));
+  });
+
+  document.getElementById("spreadText").textContent =
+    "Cloud size: " +
+    (amount < 100 ? "Small" : amount < 145 ? "Medium" : "Large");
+}
+
+function toggleCloud() {
+  visible = !visible;
+  cloud.style.display = visible ? "block" : "none";
+  document.getElementById("status").textContent =
+    "Electron cloud: " + (visible ? "Visible" : "Hidden");
+}
+
+function resetModel() {
+  visible = true;
+  cloud.style.display = "block";
+  document.getElementById("spread").value = 115;
+  changeSpread(115);
+  document.getElementById("status").textContent =
+    "Electron cloud: Visible";
+}
+
+makeCloud();
+resetModel();
+</script>
+
+</body>
+</html>
