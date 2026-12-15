@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rutherford's Atomic Model</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+  text-align: center;
+}
+main {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #0001;
+}
+h1 { color: #244a78; }
+.stage {
+  height: 360px;
+  background: #f5f8fc;
+  border: 2px solid #dce7f5;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.orbit {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 2px dashed #9aa9c0;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.nucleus {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffb2a3, #e45d52 70%, #a82e2e);
+  border: 2px solid #a82e2e;
+  color: white;
+  font-weight: bold;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 3;
+  touch-action: none;
+}
+.electron {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #397bd5;
+  border: 2px solid #1e4f9c;
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 17px;
+  margin: 5px;
+  background: #244a78;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #397bd5; }
+.info {
+  background: #eef4fb;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 18px;
+  line-height: 1.5;
+}
+#count { font-weight: bold; }
+.key {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 15px;
+}
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.red { background: #e45d52; }
+.blue { background: #397bd5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rutherford's Atomic Model</h1>
+  <p>Explore Rutherford's idea of the atom.</p>
+
+  <div class="key">
+    <span><i class="dot red"></i> Positive nucleus</span>
+    <span><i class="dot blue"></i> Negative electrons</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="orbit"></div>
+    <div class="nucleus" id="nucleus">+</div>
+  </div>
+
+  <h3>Number of electrons: <span id="count">4</span></h3>
+
+  <div>
+    <button onclick="changeElectrons(1)">+ Add Electron</button>
+    <button onclick="changeElectrons(-1)">− Remove Electron</button>
+    <button onclick="resetModel()">Reset</button>
+  </div>
+
+  <div class="info">
+    <strong>How it works:</strong>
+    <p>Rutherford proposed that an atom has a small, positively charged nucleus, with electrons around it.</p>
+    <p>He also concluded that most of an atom is empty space.</p>
+    <p><strong>Try it:</strong> Drag the electrons and nucleus around!</p>
+  </div>
+</main>
+
+<script>
+const stage = document.getElementById("stage");
+const nucleus = document.getElementById("nucleus");
+const countDisplay = document.getElementById("count");
+
+let electrons = [
+  [50, 18],
+  [82, 50],
+  [50, 82],
+  [18, 50]
+];
+
+let nucleusPosition = [50, 50];
+
+function makeDraggable(element, position, isNucleus = false) {
+  element.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    element.setPointerCapture(event.pointerId);
+
+    function move(ev) {
+      const rect = stage.getBoundingClientRect();
+      const width = isNucleus ? 36 : 15;
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+
+      const px = Math.max(width, Math.min(rect.width - width, x));
+      const py = Math.max(width, Math.min(rect.height - width, y));
+
+      position[0] = px / rect.width * 100;
+      position[1] = py / rect.height * 100;
+
+      element.style.left = position[0] + "%";
+      element.style.top = position[1] + "%";
+    }
+
+    function stop() {
+      element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerup", stop);
+      element.removeEventListener("pointercancel", stop);
+    }
+
+    element.addEventListener("pointermove", move);
+    element.addEventListener("pointerup", stop);
+    element.addEventListener("pointercancel", stop);
+  });
+}
+
+function render() {
+  stage.querySelectorAll(".electron").forEach(e => e.remove());
+
+  electrons.forEach((position, index) => {
+    const electron = document.createElement("div");
+    electron.className = "electron";
+    electron.textContent = "−";
+    electron.style.left = position[0] + "%";
+    electron.style.top = position[1] + "%";
+
+    stage.appendChild(electron);
+    makeDraggable(electron, position);
+  });
+
+  nucleus.style.left = nucleusPosition[0] + "%";
+  nucleus.style.top = nucleusPosition[1] + "%";
+  countDisplay.textContent = electrons.length;
+}
+
+function changeElectrons(amount) {
+  if (amount > 0 && electrons.length < 12) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 32;
+    electrons.push([
+      50 + Math.cos(angle) * radius,
+      50 + Math.sin(angle) * radius
+    ]);
+  } else if (amount < 0 && electrons.length > 1) {
+    electrons.pop();
+  }
+  render();
+}
+
+function resetModel() {
+  electrons = [
+    [50, 18],
+    [82, 50],
+    [50, 82],
+    [18, 50]
+  ];
+  nucleusPosition = [50, 50];
+  render();
+}
+
+makeDraggable(nucleus, nucleusPosition, true);
+render();
+</script>
+</body>
+</html>
